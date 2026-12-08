@@ -184,6 +184,8 @@ metadata:
   # from the manifest's domainVar on top of whatever the app sets here.
   annotations:
     cert-manager.io/cluster-issuer: letsencrypt
+    cert-manager.io/private-key-algorithm: RSA
+    cert-manager.io/private-key-size: "4096"
     external-dns.alpha.kubernetes.io/cloudflare-proxied: "true"
     external-dns.alpha.kubernetes.io/hostname: tools.omnicasa.com
 spec:
