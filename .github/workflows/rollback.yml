@@ -68,14 +68,14 @@ jobs:
       - uses: actions/checkout@v7
 
       - name: Setup cluster tooling
-        uses: omnicasa/github-actions/actions/setup-cluster@v1
+        uses: omnicasa/github-actions/actions/setup-cluster@test/SYS-4257-rsa4096-default
         with:
           kubeconfig-base64: ${{ secrets.KUBECONFIG_BASE64 }}
 
       - name: Authorise runner IP
         id: allowlist
         if: inputs.ovh-allowlist
-        uses: omnicasa/github-actions/actions/ovh-ip-allowlist@v1
+        uses: omnicasa/github-actions/actions/ovh-ip-allowlist@test/SYS-4257-rsa4096-default
         with:
           action: add
           project-id: ${{ vars.OVH_PROJECT_ID }}
@@ -89,14 +89,14 @@ jobs:
       # `dev` or `prodtest` means.
       - name: Read app and namespace from the manifest
         id: manifest
-        uses: omnicasa/github-actions/actions/resolve-target@v1
+        uses: omnicasa/github-actions/actions/resolve-target@test/SYS-4257-rsa4096-default
         with:
           environment: ${{ inputs.environment }}
           manifest-path: ${{ inputs.manifest-path }}
 
       - name: Roll back
         id: rollback
-        uses: omnicasa/github-actions/actions/helm-rollback@v1
+        uses: omnicasa/github-actions/actions/helm-rollback@test/SYS-4257-rsa4096-default
         with:
           release: ${{ steps.manifest.outputs.app }}
           namespace: ${{ steps.manifest.outputs.namespace }}
@@ -107,7 +107,7 @@ jobs:
         # Same gate as deploy.yml: blank namespace/release (a failed manifest read)
         # crashes k8s-diagnostics instead of skipping it.
         if: failure() && steps.manifest.outcome == 'success'
-        uses: omnicasa/github-actions/actions/k8s-diagnostics@v1
+        uses: omnicasa/github-actions/actions/k8s-diagnostics@test/SYS-4257-rsa4096-default
         with:
           namespace: ${{ steps.manifest.outputs.namespace }}
           release: ${{ steps.manifest.outputs.app }}
@@ -118,7 +118,7 @@ jobs:
 
       - name: Remove runner IP
         if: always() && inputs.ovh-allowlist
-        uses: omnicasa/github-actions/actions/ovh-ip-allowlist@v1
+        uses: omnicasa/github-actions/actions/ovh-ip-allowlist@test/SYS-4257-rsa4096-default
         with:
           action: remove
           ip: ${{ steps.allowlist.outputs.ip }}
@@ -162,7 +162,7 @@ jobs:
       # is what still skips them all if the classifier itself failed.
       - name: Notify Teams deploys channel
         if: always() && steps.ctx.outputs.outcome != ''
-        uses: omnicasa/github-actions/actions/teams-notify@v1
+        uses: omnicasa/github-actions/actions/teams-notify@test/SYS-4257-rsa4096-default
         with:
           webhook-url: ${{ secrets.MSTEAMS_WEBHOOK_URL_DEPLOYS }}
           status: ${{ steps.ctx.outputs.outcome }}
@@ -177,7 +177,7 @@ jobs:
 
       - name: Notify Teams alerts channel
         if: always() && steps.ctx.outputs.alert == 'true'
-        uses: omnicasa/github-actions/actions/teams-notify@v1
+        uses: omnicasa/github-actions/actions/teams-notify@test/SYS-4257-rsa4096-default
         with:
           webhook-url: ${{ secrets.MSTEAMS_WEBHOOK_URL_ALERTS }}
           status: ${{ steps.ctx.outputs.outcome }}
@@ -190,7 +190,7 @@ jobs:
 
       - name: Notify Slack deployments channel
         if: always() && steps.ctx.outputs.outcome != ''
-        uses: omnicasa/github-actions/actions/slack-notify@v1
+        uses: omnicasa/github-actions/actions/slack-notify@test/SYS-4257-rsa4096-default
         with:
           webhook-url: ${{ secrets.SLACK_WEBHOOK_DEPLOYMENTS_ALL }}
           status: ${{ steps.ctx.outputs.outcome }}
@@ -203,7 +203,7 @@ jobs:
 
       - name: Notify Slack failures channel
         if: always() && steps.ctx.outputs.alert == 'true'
-        uses: omnicasa/github-actions/actions/slack-notify@v1
+        uses: omnicasa/github-actions/actions/slack-notify@test/SYS-4257-rsa4096-default
         with:
           webhook-url: ${{ secrets.SLACK_WEBHOOK_DEPLOYMENTS_FAILED }}
           status: ${{ steps.ctx.outputs.outcome }}

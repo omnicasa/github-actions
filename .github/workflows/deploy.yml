@@ -268,7 +268,7 @@ jobs:
 
       - name: Resolve app, namespace and repository
         id: target
-        uses: omnicasa/github-actions/actions/resolve-target@v1
+        uses: omnicasa/github-actions/actions/resolve-target@test/SYS-4257-rsa4096-default
         with:
           environment: ${{ inputs.environment || github.ref_name }}
           manifest-path: ${{ inputs.manifest-path }}
@@ -319,7 +319,7 @@ jobs:
       - name: Scan git history (gitleaks)
         continue-on-error: true
         timeout-minutes: 10
-        uses: omnicasa/github-actions/actions/gitleaks-scan@v1
+        uses: omnicasa/github-actions/actions/gitleaks-scan@test/SYS-4257-rsa4096-default
         with:
           log-opts: >-
             ${{ github.event_name == 'pull_request'
@@ -333,7 +333,7 @@ jobs:
       - name: Scan source, Dockerfile and Helm values (Trivy)
         continue-on-error: true
         timeout-minutes: 10
-        uses: omnicasa/github-actions/actions/trivy-scan@v1
+        uses: omnicasa/github-actions/actions/trivy-scan@test/SYS-4257-rsa4096-default
         with:
           mode: fs
           report-dir: ${{ runner.temp }}/security-source
@@ -410,7 +410,7 @@ jobs:
       # environment's.
       - name: Render build args
         id: build-args
-        uses: omnicasa/github-actions/actions/render-build-args@v1
+        uses: omnicasa/github-actions/actions/render-build-args@test/SYS-4257-rsa4096-default
         with:
           environment: ${{ inputs.environment || github.ref_name }}
           manifest-path: ${{ inputs.manifest-path }}
@@ -477,7 +477,7 @@ jobs:
         if: success() && inputs.security-scan
         continue-on-error: true
         timeout-minutes: 10
-        uses: omnicasa/github-actions/actions/trivy-scan@v1
+        uses: omnicasa/github-actions/actions/trivy-scan@test/SYS-4257-rsa4096-default
         with:
           mode: image
           target: ${{ vars.OVH_REGISTRY }}/${{ needs.resolve.outputs.repository }}@${{ steps.build.outputs.digest }}
@@ -551,14 +551,14 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha }}
 
       - name: Setup cluster tooling
-        uses: omnicasa/github-actions/actions/setup-cluster@v1
+        uses: omnicasa/github-actions/actions/setup-cluster@test/SYS-4257-rsa4096-default
         with:
           kubeconfig-base64: ${{ secrets.KUBECONFIG_BASE64 }}
 
       - name: Authorise runner IP
         id: allowlist
         if: inputs.ovh-allowlist
-        uses: omnicasa/github-actions/actions/ovh-ip-allowlist@v1
+        uses: omnicasa/github-actions/actions/ovh-ip-allowlist@test/SYS-4257-rsa4096-default
         with:
           action: add
           project-id: ${{ vars.OVH_PROJECT_ID }}
@@ -570,7 +570,7 @@ jobs:
 
       - name: Fetch Doppler secrets
         id: doppler
-        uses: omnicasa/github-actions/actions/doppler-secrets@v1
+        uses: omnicasa/github-actions/actions/doppler-secrets@test/SYS-4257-rsa4096-default
         with:
           environment: ${{ inputs.environment || github.ref_name }}
           manifest-path: ${{ inputs.manifest-path }}
@@ -578,7 +578,7 @@ jobs:
 
       - name: Render Helm values
         id: render
-        uses: omnicasa/github-actions/actions/render-values@v1
+        uses: omnicasa/github-actions/actions/render-values@test/SYS-4257-rsa4096-default
         with:
           manifest-path: ${{ inputs.manifest-path }}
           environment: ${{ inputs.environment || github.ref_name }}
@@ -596,7 +596,7 @@ jobs:
 
       - name: Deploy with Helm
         id: helm
-        uses: omnicasa/github-actions/actions/helm-deploy@v1
+        uses: omnicasa/github-actions/actions/helm-deploy@test/SYS-4257-rsa4096-default
         with:
           release: ${{ steps.render.outputs.app }}
           namespace: ${{ steps.render.outputs.namespace }}
@@ -621,7 +621,7 @@ jobs:
         # — running k8s-diagnostics anyway crashes on blank namespace/release instead
         # of skipping, masking the real error.
         if: failure() && steps.render.outcome == 'success'
-        uses: omnicasa/github-actions/actions/k8s-diagnostics@v1
+        uses: omnicasa/github-actions/actions/k8s-diagnostics@test/SYS-4257-rsa4096-default
         with:
           namespace: ${{ steps.render.outputs.namespace }}
           release: ${{ steps.render.outputs.app }}
@@ -633,7 +633,7 @@ jobs:
 
       - name: Remove runner IP
         if: always() && inputs.ovh-allowlist
-        uses: omnicasa/github-actions/actions/ovh-ip-allowlist@v1
+        uses: omnicasa/github-actions/actions/ovh-ip-allowlist@test/SYS-4257-rsa4096-default
         with:
           action: remove
           # The IP the add step actually used, in case the runner's egress
@@ -696,7 +696,7 @@ jobs:
       # is what still skips them all if the classifier itself failed.
       - name: Notify Teams deploys channel
         if: always() && steps.ctx.outputs.outcome != ''
-        uses: omnicasa/github-actions/actions/teams-notify@v1
+        uses: omnicasa/github-actions/actions/teams-notify@test/SYS-4257-rsa4096-default
         with:
           webhook-url: ${{ secrets.MSTEAMS_WEBHOOK_URL_DEPLOYS }}
           status: ${{ steps.ctx.outputs.outcome }}
@@ -714,7 +714,7 @@ jobs:
       # On-call, without the noise of every success too.
       - name: Notify Teams alerts channel
         if: always() && steps.ctx.outputs.alert == 'true'
-        uses: omnicasa/github-actions/actions/teams-notify@v1
+        uses: omnicasa/github-actions/actions/teams-notify@test/SYS-4257-rsa4096-default
         with:
           webhook-url: ${{ secrets.MSTEAMS_WEBHOOK_URL_ALERTS }}
           status: ${{ steps.ctx.outputs.outcome }}
@@ -729,7 +729,7 @@ jobs:
 
       - name: Notify Slack deployments channel
         if: always() && steps.ctx.outputs.outcome != ''
-        uses: omnicasa/github-actions/actions/slack-notify@v1
+        uses: omnicasa/github-actions/actions/slack-notify@test/SYS-4257-rsa4096-default
         with:
           webhook-url: ${{ secrets.SLACK_WEBHOOK_DEPLOYMENTS_ALL }}
           status: ${{ steps.ctx.outputs.outcome }}
@@ -744,7 +744,7 @@ jobs:
 
       - name: Notify Slack failures channel
         if: always() && steps.ctx.outputs.alert == 'true'
-        uses: omnicasa/github-actions/actions/slack-notify@v1
+        uses: omnicasa/github-actions/actions/slack-notify@test/SYS-4257-rsa4096-default
         with:
           webhook-url: ${{ secrets.SLACK_WEBHOOK_DEPLOYMENTS_FAILED }}
           status: ${{ steps.ctx.outputs.outcome }}
