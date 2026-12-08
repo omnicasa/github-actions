@@ -6,6 +6,24 @@ Read it before moving a pin.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: semver, where
 the "API" is the workflow inputs, the action inputs, and the chart values.
 
+## [Unreleased]
+
+### Changed
+
+- **Ingress certificates request an RSA 4096 key by default.** The chart's default Ingress
+  annotations now carry `cert-manager.io/private-key-algorithm: RSA` and
+  `cert-manager.io/private-key-size: "4096"` next to the `letsencrypt-dns01` issuer. Until now
+  every certificate used cert-manager's default, RSA 2048. The NSA's post-quantum advisory
+  (PP-26-4956) asks for RSA 3072 or more; 4096 is used because it is a size cert-manager
+  documents (RSA 2048, 4096 or 8192) and 3072 is not. SYS-4257.
+  - **What a bump does:** on the app's next deploy cert-manager sees the key differs and
+    reissues the certificate (1-2 minutes). The old certificate keeps serving until the new
+    one is ready, and the ingress picks it up without a restart.
+  - **Cost:** about 2.3x the CPU of RSA 3072 per full TLS handshake on the server side.
+  - **To stay on RSA 2048:** set `cert-manager.io/private-key-size: "2048"` under
+    `ingress.annotations` in the app's `deploy/values.yaml`.
+  - The golden render changed by exactly these two annotations.
+
 ## [v1.18.1] — 2026-11-27
 
 ### Fixed

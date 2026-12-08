@@ -109,8 +109,13 @@ ingress:
   #     annotations:
   #       haproxy.org/ssl-redirect: "true"
   #       haproxy.org/ssl-redirect-port: "443"
+  # RSA 4096: cert-manager documents only 2048, 4096 and 8192 for RSA, so 3072 is not an
+  # option. A changed key reissues the certificate on the app's next deploy (1-2 min, the
+  # old one keeps serving until then).
   annotations:
     cert-manager.io/cluster-issuer: letsencrypt-dns01
+    cert-manager.io/private-key-algorithm: RSA
+    cert-manager.io/private-key-size: "4096"
   # host / tls / the external-dns annotation are set per environment by the
   # workflow from the manifest's domainVar. These are placeholders.
   hosts:
